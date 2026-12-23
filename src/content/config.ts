@@ -25,13 +25,19 @@ const work = defineCollection({
 
 const projects = defineCollection({
   type: "content",
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     description: z.string(),
     date: z.coerce.date(),
     draft: z.boolean().optional(),
     demoURL: z.string().optional(),
-    repoURL: z.string().optional()
+    repoURL: z.string().optional(),
+    screenshot: image().optional(),
+    video: z.object({
+      src: z.string(),
+      poster: z.string().optional(),
+      caption: z.string(),
+    }).optional(),
   }),
 });
 
