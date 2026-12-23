@@ -1,27 +1,54 @@
 ---
+import { Picture } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
 
 type Props = {
   entry: CollectionEntry<"blog"> | CollectionEntry<"projects">;
+  preview?: "thumbnail" | "large" | "priority";
 }
 
-const { entry } = Astro.props;
+const { entry, preview = "thumbnail" } = Astro.props;
+const largePreview = preview !== "thumbnail";
+const screenshot = entry.collection === "projects" && entry.data.screenshot;
 ---
 
-<a href={`/${entry.collection}/${entry.slug}`} class="relative group flex flex-nowrap py-1 pr-10 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out">
-  <div class="flex flex-col flex-1 truncate">
-    <div class="font-semibold underline underline-offset-2 decoration-black/15 dark:decoration-white/30 group-hover:decoration-black/25 dark:group-hover:decoration-white/50 transition-colors duration-300 ease-in-out">
-      {entry.data.title}
+<a href={`/${entry.collection}/${entry.slug}`} class:list={[
+  "group flex gap-3 hover:text-black dark:hover:text-white transition-colors duration-300 ease-in-out",
+  largePreview ? "flex-col" : "items-center",
+]}>
+  {screenshot && (
+    <Picture
+      src={screenshot}
+      alt=""
+      widths={largePreview ? [400, 600, 800, 1200] : [128, 192, 256]}
+      sizes={largePreview ? "(min-width: 640px) 600px, calc(100vw - 40px)" : "(min-width: 640px) 128px, 96px"}
+      formats={["avif"]}
+      fallbackFormat="webp"
+      quality={55}
+      loading={preview === "priority" ? "eager" : "lazy"}
+      fetchpriority={preview === "priority" ? "high" : "auto"}
+      pictureAttributes={{ class: "shrink-0" }}
+      class:list={[
+        "rounded-lg ring-1 ring-black/10 dark:ring-white/15",
+        largePreview ? "w-full" : "w-24 sm:w-32",
+      ]}
+    />
+  )}
+  <div class="relative flex flex-1 min-w-0 py-1 pr-10">
+    <div class:list={["flex flex-col flex-1", { truncate: entry.collection === "blog" }]}>
+      <div class="font-semibold underline underline-offset-2 decoration-black/15 dark:decoration-white/30 group-hover:decoration-black/25 dark:group-hover:decoration-white/50 transition-colors duration-300 ease-in-out">
+        {entry.data.title}
+      </div>
+      <div class="text-sm">
+        {entry.data.description}
+      </div>
     </div>
-    <div class="text-sm">
-      {entry.data.description}
-    </div>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      class="absolute top-1/2 right-2 -translate-y-1/2 size-5 stroke-2 fill-none stroke-current">
+      <line x1="5" y1="12" x2="19" y2="12" class="translate-x-3 group-hover:translate-x-0 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-in-out" />
+      <polyline points="12 5 19 12 12 19" class="-translate-x-1 group-hover:translate-x-0 transition-transform duration-300 ease-in-out" />
+    </svg>
   </div>
-  <svg 
-    xmlns="http://www.w3.org/2000/svg" 
-    viewBox="0 0 24 24"
-    class="absolute top-1/2 right-2 -translate-y-1/2 size-5 stroke-2 fill-none stroke-current">
-    <line x1="5" y1="12" x2="19" y2="12" class="translate-x-3 group-hover:translate-x-0 scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-in-out" />
-    <polyline points="12 5 19 12 12 19" class="-translate-x-1 group-hover:translate-x-0 transition-transform duration-300 ease-in-out" />
-  </svg>
 </a>
